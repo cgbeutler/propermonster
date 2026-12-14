@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && copyfiles -u 1 raw/* dist",
+    "build": "vite build && node -e \"const fs = require('node:fs'); for (const f of fs.readdirSync('raw')) fs.copyFileSync('raw/' + f, 'dist/' + f)\"",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json"
   },
@@ -15,11 +15,10 @@
     "svelte": "^5.56.3",
     "svelte-check": "^4.8.0",
     "tslib": "^2.6.3",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "vite": "^8.0.16"
   },
   "dependencies": {
-    "copyfiles": "^2.4.1",
     "svelte-modals": "^2.0.1"
   }
 }
