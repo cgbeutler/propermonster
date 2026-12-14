@@ -23,6 +23,8 @@
     const eyeFlag :number = -2;
     const powFlag :number = -3;
     const powFaces :Array<number> = [0,1,1,2,2,2,3,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6,6,6,7,7,7,8,8,9];
+    const attackFlag :number = -4;
+    const attackFaces :Array<number> = [0,1,1,2];
 
     let die = $state<HTMLButtonElement>();
     let overlayAnim = $state<HTMLDivElement>();
@@ -37,6 +39,7 @@
             if (sixes == 4 || sixes == 5 || sixes == 6) return 3
         }
         if (faces == powFlag) return powFaces[Math.floor( Math.random() * powFaces.length )];
+        if (faces == attackFlag) return attackFaces[Math.floor( Math.random() * attackFaces.length )];
         return 0;
     }
     
@@ -107,6 +110,7 @@
                 faces == fateFlag ? "F" :
                 faces == eyeFlag ? "E" :
                 faces == powFlag ? "Pow" :
+                faces == attackFlag ? "Attack" :
                 faces
             }{faces == 6 && invert ? "-inverted" : "" }
             result-{result}
@@ -166,6 +170,7 @@
 .die.faces-100 { background-image: url('/img/dice/d100.svg'); }
 .die.faces-F { background-image: url('/img/dice/dF.svg'); font-size: 0px; }
 .die.faces-Pow { background-image: url('/img/dice/dPow.svg'); }
+.die.faces-Attack { background-image: url('/img/dice/d4.svg'); }
 
 .die.show-pips.faces-6.result-0 { background-image: url('/img/dice/d6.svg'); font-size: 0px; }
 .die.show-pips.faces-6.result-1 { background-image: url('/img/dice/d6-1.svg'); font-size: 0px; }

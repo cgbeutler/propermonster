@@ -79,6 +79,8 @@
     width: 100px;
     height: 100px;
     background-color: transparent;
+    border: none;
+    outline: none;
     margin: 5px;
     padding: 0px;
     transform-origin: 10% 70%;
@@ -86,6 +88,13 @@
     animation-name: peek;
     animation-duration: 2s;
     animation-iteration-count: 1;
+  }
+
+  #nav-button:focus,
+  #nav-button:focus-visible,
+  #nav-button:active {
+    outline: none;
+    box-shadow: none;
   }
 
   @keyframes peek {
