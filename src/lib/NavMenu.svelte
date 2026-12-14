@@ -80,6 +80,13 @@
       </div>
       <h3>Eye Roller</h3>
     </Link>
+    <Link to="/playtestroller" getProps={getMainLinkProps}>
+      <div class="dice-display">
+        <Die faces={20} result={20} enabled={false} height={dieHeight} />
+        <Die faces={-4} result={2} enabled={false} height={dieHeight} />
+      </div>
+      <h3>Playtest Roller</h3>
+    </Link>
     <br>
   </nav>
 </div>

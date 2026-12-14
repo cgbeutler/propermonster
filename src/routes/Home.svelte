@@ -74,6 +74,21 @@
     <p>Experimental Eye Dice roller</p>
   </div>
 </Link>
+<div class="page-break">
+  <hr/>
+  <h1>Playtesting</h1>
+  <hr/>
+</div>
+<Link to="/playtestroller" getProps={linkGetProps}>
+  <div class="dice-display-2">
+    <Die faces={20} result={20} enabled={false} />
+    <Die faces={-4} result={2} enabled={false} />
+  </div>
+  <div>
+    <h1>Playtest Roller</h1>
+    <p>d20 + Attack dice pools<br>(for playtesting)</p>
+  </div>
+</Link>
 
 <span class="ext-nav"> Created by<a href="http://corybeutler.com">Cory Beutler</a> </span>
 

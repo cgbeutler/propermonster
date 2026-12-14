@@ -10,6 +10,7 @@
   import EyeRoller from './routes/eyeroller/EyeRoller.svelte';
   import PoolRoller from './routes/poolroller/PoolRoller.svelte';
   import PoweredRoller from './routes/poweredroller/PoweredRoller.svelte';
+  import PlaytestRoller from './routes/playtestroller/PlaytestRoller.svelte';
 
   function onKeyPress(event: KeyboardEvent) {
     if (event.repeat) return;
@@ -45,6 +46,8 @@
       <AgeRoller />
     {:else if $location.startsWith('/eyeroller')}
       <EyeRoller />
+    {:else if $location.startsWith('/playtestroller')}
+      <PlaytestRoller />
     {:else}
       <NotFound />
     {/if}
