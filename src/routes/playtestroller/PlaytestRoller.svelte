@@ -62,7 +62,7 @@
     <h1>Playtest Roller</h1>
     <hr>
 </div>
-<p>Roll pools of d20s and attack dice for playtesting.</p>
+<p>Hello Carson</p>
 
 <div class="page">
     <h3 style="margin-bottom:0;">ADD DICE</h3>
@@ -77,8 +77,6 @@
             {dieButtonLabel(-4, "dA")}
         </button>
     </div>
-    
-    <div class="total-readout"><span>Total:&nbsp;{diceComps.length}</span> <span>Selected:&nbsp;{diceAgg.active}</span></div>
 
     <div class="operation-button-box">
         <button class="button-outlined" disabled={diceData.length <= 0} onclick={removeDice}> {diceAgg.active == 0 ? "Clear All" : "Clear " + String(diceAgg.active) } </button>
@@ -119,13 +117,6 @@
     font-size: 16px;
     font-weight: bold;
     text-align: center;
-}
-
-.total-readout {
-    font-size: 1em;
-}
-.total-readout > span {
-    margin: 0 0.25em;
 }
 
 .operation-button-box {

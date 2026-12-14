@@ -20,7 +20,7 @@
       </div>
     {:else}
       <button id="nav-button" onclick={() => modals.open(NavModal)}>
-        <img src="/img/ProperMonster2.png" alt="H&S" height="100px" />
+        <img src="/img/ProperMonster2.png" alt="Proper Monster" height="100px" />
       </button>
     {/if}
   {/if}
