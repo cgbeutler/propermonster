@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { Link, link } from 'svelte-routing';
-  import type { GetPropsParams } from 'svelte-routing/types/Link';
+  import Link from "./Link.svelte";
+  import { link } from "./router";
+  import type { GetPropsParams } from './Helpers/routing-types';
   import Die from './Die.svelte';
-    import { closeAllModals } from 'svelte-modals';
+    import { modals } from 'svelte-modals';
     
   function getMainLinkProps(params: GetPropsParams) {
     if (params.isPartiallyCurrent) return { class: "curr-path" };
@@ -31,7 +32,7 @@
 
 <div class="contents">
   <nav class="banded-menu">
-    <a class="title-link" href="/" use:link on:click={closeAllModals}>
+    <a class="title-link" href="/" use:link onclick={() => modals.closeAll()}>
       <div class="title-gradient">
         <div class="title-float">
           <img class="title-image" src="/img/ProperMonster2.png" alt="Proper Monster"/>

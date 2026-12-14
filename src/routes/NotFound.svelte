@@ -1,5 +1,5 @@
 <script>
-    import { link } from "svelte-routing";
+    import { link } from "../lib/router";
 </script>
 
 <div class="page">

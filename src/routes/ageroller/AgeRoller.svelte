@@ -1,8 +1,10 @@
 <script lang="ts">
-    import type { SvelteComponent } from 'svelte';
     import Die from '../../lib/Die.svelte';
 
-    let diceData :Array<{id :number, result :number, active :boolean}> = [{
+    type DieData = { id :number, result :number, active :boolean };
+    type DieInstance = ReturnType<typeof Die>;
+
+    let diceData :Array<DieData> = $state([{
             id: 0,
             result: 0,
             active: false
@@ -14,14 +16,14 @@
             id: 2,
             result: 0,
             active: false
-        }]
-    let diceComps :Array<SvelteComponent> = []
+        }])
+    let diceComps :Array<DieInstance | undefined> = $state([])
 
-    let hideResult :boolean = true;
+    let hideResult :boolean = $state(true);
 
     // Aggregate the current selection whenever it changes
-    let totalDice = { active: 0, sum: 0, hasPair: false, stunt: 0 }
-    $: totalDice = diceData.reduce( (agg,dieData) => {
+    type TotalAgg = { active: number, sum: number, hasPair: boolean, stunt: number } & Record<number, number>;
+    const totalDice = $derived(diceData.reduce( (agg: TotalAgg, dieData) => {
         if (!agg.hasOwnProperty( dieData.result )) agg[dieData.result] = 1;
         else { agg[dieData.result] += 1; agg.hasPair = true; }
         agg.sum += dieData.result;
@@ -29,18 +31,18 @@
             agg.active = agg.active +1;
         }
         return agg;
-    }, { active: 0, sum: 0, hasPair: Boolean(false), stunt: diceData[2].result } )
+    }, { active: 0, sum: 0, hasPair: Boolean(false), stunt: diceData[2].result } ))
 
-    let timeout;
+    let timeout :ReturnType<typeof setTimeout> | undefined;
     function rerollDice() {
         if (timeout) { clearTimeout(timeout); timeout = undefined; }
         hideResult = true;
-        if (totalDice.active == 0) diceComps.filter( d => d ).forEach( d => d.roll() );
-        else diceComps.filter( d => d ).forEach( d => d.rollIfActive() );
+        if (totalDice.active == 0) diceComps.forEach( d => d?.roll() );
+        else diceComps.forEach( d => d?.rollIfActive() );
         timeout = setTimeout(()=> {hideResult = false}, 400)
     }
 
-    let modifier = 0
+    let modifier = $state(0)
 </script>
 
 
@@ -59,7 +61,7 @@
     </div>
 
     <div style="justify-content: center;">
-        <button class="button-outlined" disabled={diceData.length <= 0} on:click={rerollDice}> {totalDice.active == 0 ? "Reroll All" : "Reroll " + String(totalDice.active) } </button>
+        <button class="button-outlined" disabled={diceData.length <= 0} onclick={rerollDice}> {totalDice.active == 0 ? "Reroll All" : "Reroll " + String(totalDice.active) } </button>
     </div>
     
     <div class="result-summary">

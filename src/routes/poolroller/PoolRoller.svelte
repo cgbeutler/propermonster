@@ -1,29 +1,25 @@
 <script lang="ts">
-    import type { SvelteComponent } from 'svelte';
     import Die from '../../lib/Die.svelte';
 
+    type DieData = { id :number, faces :number, result :number, active :boolean };
+    type DieInstance = ReturnType<typeof Die>;
+
     let nextId = 0
-    let diceData :Array<{id :number, faces :number, result :number, active :boolean}> = []
-    let diceComps :Array<SvelteComponent> = []
+    let diceData :Array<DieData> = $state([])
+    let diceComps :Array<DieInstance | undefined> = $state([])
     function addDie( sides :number ) {
-        diceData = diceData.concat({
+        diceData.push({
             id: nextId++,
             faces: sides,
             result: Infinity,
             active: false
         })
     }
-    // Handle die rolling and removal
-	$: diceComps = diceComps.filter( (c,i) => {
-        if (!c) return false; // remove cleared dice comps
-        if (diceData[i]?.result == Infinity) c.roll();
-        return true;
-    });
-
 
     // Aggregate the current selection whenever it changes
-    let diceAgg = { active: 0, sum: 0, activeSum: 0, low: Infinity, high: -Infinity, activeLow: Infinity, activeHigh: -Infinity }
-    $: diceAgg = diceData.reduce( (agg, die) => {
+    type DiceAgg = { active: number, sum: number, activeSum: number, low: number, high: number, activeLow: number, activeHigh: number } & Record<number, number>;
+    const emptyAgg: DiceAgg = { active: 0, sum: 0, activeSum: 0, low: Infinity, high: -Infinity, activeLow: Infinity, activeHigh: -Infinity }
+    const diceAgg = $derived(diceData.reduce( (agg, die) => {
         if (agg.hasOwnProperty( die.faces )) agg[die.faces] = agg[die.faces] + 1;
         else agg[die.faces] = 1;
         agg.sum += die.result;
@@ -36,21 +32,16 @@
             if (die.result > agg.activeHigh) agg.activeHigh = die.result;
         }
         return agg;
-    }, { active: 0, sum: 0, activeSum: 0, low: Infinity, high: -Infinity, activeLow: Infinity, activeHigh: -Infinity } )
+    }, { ...emptyAgg } ))
 
     function toggleDice() {
-        if (diceAgg.active == diceData.length) {
-            diceData.forEach( d => d.active = false );
-        }
-        else {
-            diceData.forEach( d => d.active = true );
-        }
-        diceData = diceData;
+        const select = diceAgg.active != diceData.length;
+        diceData.forEach( d => d.active = select );
     }
 
     function rerollDice() {
-        if (diceAgg.active == 0) diceComps.filter( d => d ).forEach( d => d.roll() )
-        else diceComps.filter( d => d ).forEach( d => d.rollIfActive() )
+        if (diceAgg.active == 0) diceComps.forEach( c => c?.roll() )
+        else diceComps.forEach( c => c?.rollIfActive() )
     }
 
     function removeDice() {
@@ -58,7 +49,7 @@
         else diceData = diceData.filter( d => !d.active );
     }
 
-    let modifier = 1
+    let modifier = $state(1)
 </script>
 
 <div class="page-break">
@@ -73,7 +64,7 @@
     <hr class="underule">
     <div class="dice-button-box">
         {#each [2,4,6,8,10,12,20,30,100] as s}
-            <button type="button" class="die-button" on:click={()=>addDie(s)}
+            <button type="button" class="die-button" onclick={()=>addDie(s)}
                 style="background-image: url('/img/dice/d{s}-inverted.svg');">
                 {#if (diceAgg[s] ?? 0) == 0} d{s}
                 {:else if (diceAgg[s] > 9)} {diceAgg[s]}
@@ -81,7 +72,7 @@
                 {/if}
             </button>
         {/each}
-        <button type="button" class="die-button" on:click={()=>addDie(-1)}
+        <button type="button" class="die-button" onclick={()=>addDie(-1)}
             style="background-image: url('/img/dice/dF-inverted.svg');">
             {#if (diceAgg[-1] ?? 0) == 0} dF
             {:else if (diceAgg[-1] > 9)} {diceAgg[-1]}
@@ -93,9 +84,9 @@
     <div class="total-readout"><span>Total:&nbsp;{diceComps.length}</span> <span>Selected:&nbsp;{diceAgg.active}</span></div>
 
     <div class="operation-button-box">
-        <button class="button-outlined" disabled={diceData.length <= 0} on:click={removeDice}> {diceAgg.active == 0 ? "Clear All" : "Clear " + String(diceAgg.active) } </button>
-        <button class="button-outlined" disabled={diceData.length <= 0} on:click={toggleDice}> {diceAgg.active == diceData.length ? "Select None" : "Select All"} </button>
-        <button class="button-outlined" disabled={diceData.length <= 0} on:click={rerollDice}> {diceAgg.active == 0 ? "Reroll All" : "Reroll " + String(diceAgg.active) } </button>
+        <button class="button-outlined" disabled={diceData.length <= 0} onclick={removeDice}> {diceAgg.active == 0 ? "Clear All" : "Clear " + String(diceAgg.active) } </button>
+        <button class="button-outlined" disabled={diceData.length <= 0} onclick={toggleDice}> {diceAgg.active == diceData.length ? "Select None" : "Select All"} </button>
+        <button class="button-outlined" disabled={diceData.length <= 0} onclick={rerollDice}> {diceAgg.active == 0 ? "Reroll All" : "Reroll " + String(diceAgg.active) } </button>
     </div>
     
     <div class="dice-box">

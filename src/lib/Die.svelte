@@ -1,21 +1,31 @@
 <script lang="ts">
     import { onMount } from "svelte";
 
-    export let faces :number = 6;
-    export let showPips :boolean = false;
-    export let result :number = Infinity;
-    export let active :boolean = false;
-    export let enabled :boolean = true;
-    export let invert :boolean = false;
-    export let height :string = "48px";
+    let {
+        faces = 6,
+        showPips = false,
+        result = $bindable(Infinity),
+        active = $bindable(false),
+        enabled = true,
+        invert = false,
+        height = "48px",
+    } : {
+        faces?: number;
+        showPips?: boolean;
+        result?: number;
+        active?: boolean;
+        enabled?: boolean;
+        invert?: boolean;
+        height?: string;
+    } = $props();
 
     const fateFlag :number = -1;
     const eyeFlag :number = -2;
     const powFlag :number = -3;
     const powFaces :Array<number> = [0,1,1,2,2,2,3,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6,6,6,7,7,7,8,8,9];
 
-    let die;
-    let overlayAnim;
+    let die = $state<HTMLButtonElement>();
+    let overlayAnim = $state<HTMLDivElement>();
 
     function _roll() {
         if (faces > 0) return Math.floor( Math.random() * faces ) + 1;
@@ -30,28 +40,30 @@
         return 0;
     }
     
-    let hideDie :boolean = false;
-    let timeout;
+    let hideDie :boolean = $state(false);
+    let timeout :ReturnType<typeof setTimeout> | undefined;
     function _restartRollAnimation() {
         if (!die || !overlayAnim) return;
+        const dieEl = die;
+        const overlayEl = overlayAnim;
         // Clear the animation
-        overlayAnim.style.animation = 'none';
-        overlayAnim.offsetHeight; //needed hack
+        overlayEl.style.animation = 'none';
+        overlayEl.offsetHeight; //needed hack
 
         // Start anims
         let delay = Math.random() * 0.1;
-        overlayAnim.style.animation = null;
-        overlayAnim.style.animationDuration = '1s';
-        overlayAnim.style.animationDelay = "-" + delay + "s";
-        overlayAnim.offsetHeight; //needed hack
+        overlayEl.style.animation = '';
+        overlayEl.style.animationDuration = '1s';
+        overlayEl.style.animationDelay = "-" + delay + "s";
+        overlayEl.offsetHeight; //needed hack
         
         if (timeout) { clearTimeout(timeout); timeout = undefined; }
         hideDie = true;
         timeout = setTimeout(()=> {
-            die.style.animation = 'none';
-            die.offsetHeight; //needed hack
-            die.style.animation = null;
-            die.offsetHeight; //needed hack
+            dieEl.style.animation = 'none';
+            dieEl.offsetHeight; //needed hack
+            dieEl.style.animation = '';
+            dieEl.offsetHeight; //needed hack
             hideDie = false;
         }, (0.42 - delay)*1000)
     }
@@ -70,15 +82,18 @@
     }
 
     onMount(() => {
-        if (!enabled)
+        if (enabled && result === Infinity) {
+            // An unset result means this die was just added: roll it once.
+            roll();
+        }
+        else if (!enabled)
         {
             // Hack to clear the animation
-            die.style.animation = 'none';
-            overlayAnim.style.animation = 'none';
-            die.offsetHeight;
-            overlayAnim.offsetHeight;
+            die!.style.animation = 'none';
+            overlayAnim!.style.animation = 'none';
+            die!.offsetHeight;
+            overlayAnim!.offsetHeight;
         }
-        // else roll();
     })
 </script>
 
@@ -86,7 +101,7 @@
     <!--was class:inverted={invert} -->
     <button bind:this={die} type="button" class:active={active} class:show-pips={showPips}
         style="--height: {height}; {hideDie ? "background-size: 0;" : ""}"
-        on:click={() => {active = enabled && !active}} disabled={!enabled}
+        onclick={() => {active = enabled && !active}} disabled={!enabled}
         class="die
             faces-{
                 faces == fateFlag ? "F" :
@@ -98,7 +113,7 @@
         "
         >
         {hideDie ? "" : result == Infinity ? "?" : result}
-        <div bind:this={overlayAnim} class="overlay-anim" on:animationstart={()=>{console.log("start")}} on:animationend={()=>{console.log("end")}}></div>
+        <div bind:this={overlayAnim} class="overlay-anim"></div>
     </button>
 </div>
 

@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { Link } from 'svelte-routing';
+  import Link from '../lib/Link.svelte';
   import Die from '../lib/Die.svelte';
+  import type { GetPropsParams } from '../lib/Helpers/routing-types';
 
-  function linkGetProps({ location, href, isPartiallyCurrent, isCurrent }) { return { class: "big-link" }; }
+  function linkGetProps({ href, isPartiallyCurrent, isCurrent }: GetPropsParams) { return { class: "big-link" }; }
 </script>
 
 <div class="title-gradient">
